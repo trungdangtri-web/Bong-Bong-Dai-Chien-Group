@@ -26,7 +26,7 @@
 
   <section class="screen" id="hostLobbyScreen">
     <div class="card"><div class="host-only-badge">Chủ phòng</div><div class="room-code" id="hostRoomCode">------</div><div class="qr-wrap"><img id="qrImage" alt="Mã QR tham gia phòng"><div class="qr-status" id="qrStatus">Đang tạo mã QR…</div></div><div class="row"><button class="btn cyan" id="copyLinkBtn">🔗 Sao chép link</button><button class="btn ghost" id="refreshQrBtn">↻ Tạo lại QR</button></div></div>
-    <div class="card"><div class="row" style="align-items:center"><div><h2>Người chơi</h2><div class="small"><span id="playerCount">0</span> người đã vào</div></div><button class="icon-btn" id="hostBackBtn" aria-label="Đóng phòng">←</button></div><div class="players" id="hostPlayers"></div><div class="field"><label for="teamMode">Chế độ thi đấu</label><select id="teamMode" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="solo">Cá nhân</option><option value="teams">Ghép đội ngẫu nhiên</option></select></div><div class="field hidden" id="teamCountWrap"><label for="teamCount">Số đội (chia đều ngẫu nhiên)</label><select id="teamCount" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="2">2 đội</option><option value="3">3 đội</option><option value="4">4 đội</option><option value="5">5 đội</option><option value="6">6 đội</option><option value="10">10 đội</option></select></div><button class="btn pink" id="startBtn" disabled>▶ Bắt đầu trận đấu</button></div>
+    <div class="card"><div class="row" style="align-items:center"><div><h2>Người chơi</h2><div class="small"><span id="playerCount">0</span> người đã vào</div></div><button class="icon-btn" id="hostBackBtn" aria-label="Đóng phòng">←</button></div><div class="players" id="hostPlayers"></div><div class="field"><label for="teamMode">Chế độ thi đấu</label><select id="teamMode" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="solo">Cá nhân</option><option value="teams">Ghép đội ngẫu nhiên</option></select></div><div class="field hidden" id="teamCountWrap"><label for="teamCount">Số đội (chia đều ngẫu nhiên)</label><select id="teamCount" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="2">2 đội</option><option value="3">3 đội</option><option value="4">4 đội</option><option value="5">5 đội</option><option value="6">6 đội</option><option value="10">10 đội</option></select></div><button class="btn pink" id="startBtn" disabled>▶ Bắt đầu trận đấu</button><div class="card" style="margin-top:14px"><h2>🧹 Quản lý dữ liệu Firebase</h2><p>Chỉ chủ phòng: xem dung lượng ước tính và dọn dữ liệu phòng hiện tại.</p><div class="small" id="storageInfo" aria-live="polite">Đang tính...</div><div class="row" style="margin-top:12px"><button class="btn ghost" id="inspectDataBtn">↻ Kiểm tra dữ liệu</button><button class="btn danger" id="clearResultsBtn">Xóa kết quả cũ</button></div><button class="btn danger" id="deleteRoomDataBtn" style="margin-top:10px">🗑 Xóa toàn bộ phòng này</button><div class="small" style="margin-top:9px">Không xóa phòng khác. Xóa phòng sẽ ngắt kết nối người chơi. Không thể hoàn tác.</div></div></div>
   </section>
 
   <section class="screen" id="playerLobbyScreen">
@@ -48,6 +48,8 @@
 <script>
 'use strict';
 const DB='https://game-bong-8d4a8-default-rtdb.asia-southeast1.firebasedatabase.app';
+const API_KEY='AIzaSyCJp3ShckWLhryZJPM29WtgDNHxxud8v4o';
+let firebaseSession=null,authPromise=null;
 const $=id=>document.getElementById(id);
 const savedVolume=Math.max(0,Math.min(1,Number(localStorage.getItem('bbb-volume')??.7)));
 const state={role:null,roomCode:'',playerId:'',hostToken:'',room:null,screen:'',poll:null,stream:null,gameLoop:null,syncTimer:null,lastSyncAt:0,syncBusy:false,localPressure:0,lastTap:0,combo:0,ended:false,sound:localStorage.getItem('bbb-sound')!=='off',volume:Number.isFinite(savedVolume)?savedVolume:.7,confirmAction:null,qrFor:''};
@@ -58,8 +60,33 @@ function safeCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'')
 function safeName(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,24)}
 function rid(){return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16)}
 function roomUrl(code){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',code);return u.href}
-function dbPath(path){return DB+'/'+path.split('/').map(encodeURIComponent).join('/')+'.json'}
-async function request(path,opt={}){const c=new AbortController();const timer=setTimeout(()=>c.abort(),9000);try{const res=await fetch(dbPath(path),{...opt,signal:c.signal,headers:{'Content-Type':'application/json',...(opt.headers||{})}});if(!res.ok)throw new Error('Firebase '+res.status);return await res.json()}finally{clearTimeout(timer)}}
+function dbPath(path,token){const url=DB+'/'+path.split('/').map(encodeURIComponent).join('/')+'.json';return token?url+'?auth='+encodeURIComponent(token):url}
+async function ensureAuth(){
+  if(firebaseSession&&Date.now()<firebaseSession.expiresAt-60000)return firebaseSession.idToken;
+  if(authPromise)return authPromise;
+  authPromise=(async()=>{
+    let stored=null;try{stored=JSON.parse(localStorage.getItem('bbb-firebase-auth')||'null')}catch(e){}
+    let response;
+    if(stored?.refreshToken){
+      try{response=await fetch('https://securetoken.googleapis.com/v1/token?key='+API_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:stored.refreshToken})});
+        if(response.ok){const v=await response.json();firebaseSession={idToken:v.id_token,refreshToken:v.refresh_token,expiresAt:Date.now()+Number(v.expires_in||3600)*1000};}
+      }catch(e){}
+    }
+    if(!firebaseSession){
+      response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+API_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+      if(!response.ok){const e=await response.json().catch(()=>({}));throw new Error('Đăng nhập ẩn danh thất bại: '+(e.error?.message||response.status))}
+      const v=await response.json();firebaseSession={idToken:v.idToken,refreshToken:v.refreshToken,expiresAt:Date.now()+Number(v.expiresIn||3600)*1000};
+    }
+    try{localStorage.setItem('bbb-firebase-auth',JSON.stringify({refreshToken:firebaseSession.refreshToken}))}catch(e){}
+    return firebaseSession.idToken;
+  })();try{return await authPromise}finally{authPromise=null}
+}
+async function request(path,opt={}){
+  const token=await ensureAuth();const c=new AbortController();const timer=setTimeout(()=>c.abort(),12000);
+  try{const res=await fetch(dbPath(path,token),{...opt,signal:c.signal,headers:{'Content-Type':'application/json',...(opt.headers||{})}});
+    if(!res.ok){const text=await res.text().catch(()=> '');throw new Error('Firebase '+res.status+': '+text.slice(0,180))}return await res.json()
+  }finally{clearTimeout(timer)}
+}
 const get=path=>request(path);
 const put=(path,data)=>request(path,{method:'PUT',body:JSON.stringify(data)});
 const patch=(path,data)=>request(path,{method:'PATCH',body:JSON.stringify(data)});
@@ -72,7 +99,7 @@ async function createRoom(){
     state.role='host';state.roomCode=code;state.hostToken=rid()+rid();sessionStorage.setItem('bbb-host-'+code,state.hostToken);
     await put('rooms/'+code,{hostToken:state.hostToken,status:'lobby',createdAt:Date.now(),round:1,duration:45,mode:'solo',teamCount:2,players:{},winner:null});
     history.replaceState({},'',location.pathname);subscribe();show('hostLobbyScreen');renderHostLobby();makeQr();beep(520,.08);
-  }catch(e){toast('Không tạo được phòng. Kiểm tra kết nối Firebase.')}finally{$('createRoomBtn').disabled=false}
+  }catch(e){toast('Không tạo được phòng: '+e.message)}finally{$('createRoomBtn').disabled=false}
 }
 function enterPlayerMode(code){
   code=safeCode(code);if(!code){toast('Mã phòng không hợp lệ');return}
@@ -81,7 +108,7 @@ function enterPlayerMode(code){
 async function checkRoom(){
   $('joinBtn').disabled=true;
   try{const room=await get('rooms/'+state.roomCode);state.room=room;if(!room){toast('Không tìm thấy phòng. Hãy liên hệ chủ phòng.');$('retryRoomBtn').classList.remove('hidden');return}if(room.status!=='lobby'){toast('Trận đang diễn ra. Hãy chờ chủ phòng chơi lại.');$('retryRoomBtn').classList.remove('hidden');return}$('joinBtn').disabled=false;$('retryRoomBtn').classList.add('hidden')}
-  catch(e){toast('Chưa kết nối được. Hãy thử lại.');$('retryRoomBtn').classList.remove('hidden')}
+  catch(e){toast('Chưa kết nối được: '+e.message);$('retryRoomBtn').classList.remove('hidden')}
 }
 async function joinRoom(){
   const name=safeName($('playerName').value);if(!name){toast('Vui lòng nhập tên');$('playerName').focus();return}
@@ -130,10 +157,10 @@ async function joinRoom(){
     // Slow reconciliation handles SSE disconnects without GET storms.
     state.poll=setInterval(refreshRoom,12000);
     try{
-      state.stream=new EventSource(dbPath('rooms/'+state.roomCode));
+      ensureAuth().then(token=>{if(state.roomCode)state.stream=new EventSource(dbPath('rooms/'+state.roomCode,token));
       state.stream.addEventListener('put',e=>applyLiveEvent('put',e.data));
       state.stream.addEventListener('patch',e=>applyLiveEvent('patch',e.data));
-      state.stream.onerror=()=>{};
+      state.stream.onerror=()=>{};}).catch(e=>toast(e.message));
     }catch(e){}
   }
   function stopLive(){clearInterval(state.poll);state.poll=null;clearTimeout(state.syncTimer);state.syncTimer=null;if(state.stream){state.stream.close();state.stream=null}}
@@ -155,7 +182,7 @@ function routeRoom(){
 function renderHostLobby(){
   const r=state.room||{};$('hostRoomCode').textContent=state.roomCode;const arr=Object.entries(r.players||{}).sort((a,b)=>(a[1].joinedAt||0)-(b[1].joinedAt||0));$('playerCount').textContent=arr.length;$('hostPlayers').replaceChildren();
   if(!arr.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có người chơi. Hãy quét mã QR.';$('hostPlayers').append(e)}
-  arr.forEach(([id,p],i)=>{const el=document.createElement('div');el.className='player';const av=document.createElement('div');av.className='avatar';av.textContent=i+1;const nm=document.createElement('div');nm.className='player-name';nm.textContent=p.name||'Người chơi';const st=document.createElement('div');st.className='player-state';st.textContent='Sẵn sàng';el.append(av,nm,st);$('hostPlayers').append(el)});$('startBtn').disabled=!arr.length;
+  arr.forEach(([id,p],i)=>{const el=document.createElement('div');el.className='player';const av=document.createElement('div');av.className='avatar';av.textContent=i+1;const nm=document.createElement('div');nm.className='player-name';nm.textContent=p.name||'Người chơi';const st=document.createElement('div');st.className='player-state';st.textContent='Sẵn sàng';el.append(av,nm,st);$('hostPlayers').append(el)});$('startBtn').disabled=!arr.length;inspectRoomData();
 }
 function makeQr(force=false){
   if(state.role!=='host'||state.screen!=='hostLobbyScreen')return;const url=roomUrl(state.roomCode);const img=$('qrImage');const status=$('qrStatus');if(!force&&state.qrFor===url&&img.complete&&img.naturalWidth)return;state.qrFor=url;status.classList.remove('hidden');img.style.display='none';status.textContent='Đang tạo mã QR…';
@@ -240,7 +267,7 @@ function updateSoundUI(){const n=Math.round(state.volume*100);$('soundBtn').text
 function openSound(){updateSoundUI();$('soundModal').classList.add('show')}
 function setVolume(v){state.volume=Math.max(0,Math.min(1,Number(v)/100));state.sound=state.volume>0;localStorage.setItem('bbb-volume',state.volume);localStorage.setItem('bbb-sound',state.sound?'on':'off');updateSoundUI()}
 function toggleSound(){state.sound=!state.sound;if(state.sound&&state.volume===0)state.volume=.7;localStorage.setItem('bbb-volume',state.volume);localStorage.setItem('bbb-sound',state.sound?'on':'off');updateSoundUI();if(state.sound)beep()}
-$('teamMode').onchange=()=>{$('teamCountWrap').classList.toggle('hidden',$('teamMode').value!=='teams')};$('createRoomBtn').onclick=createRoom;$('manualJoinBtn').onclick=()=>enterPlayerMode($('manualRoom').value);$('joinBtn').onclick=joinRoom;$('retryRoomBtn').onclick=checkRoom;$('copyLinkBtn').onclick=copyLink;$('refreshQrBtn').onclick=()=>makeQr(true);$('startBtn').onclick=startGame;$('hostBackBtn').onclick=leavePrompt;$('playerBackBtn').onclick=leavePrompt;$('gameBackBtn').onclick=leavePrompt;$('balloon').addEventListener('pointerdown',tapBalloon,{passive:false});$('replayBtn').onclick=replay;$('resultBackBtn').onclick=leavePrompt;$('soundBtn').onclick=openSound;$('volumeRange').oninput=e=>setVolume(e.target.value);$('muteBtn').onclick=toggleSound;$('soundDoneBtn').onclick=()=>$('soundModal').classList.remove('show');$('confirmNo').onclick=closeConfirm;$('confirmYes').onclick=()=>{const fn=state.confirmAction;if(fn)fn()};$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('manualRoom').addEventListener('keydown',e=>{if(e.key==='Enter')enterPlayerMode(e.target.value)});window.addEventListener('beforeunload',()=>{stopLive();stopGameLoop()});
+$('teamMode').onchange=()=>{$('teamCountWrap').classList.toggle('hidden',$('teamMode').value!=='teams')};$('createRoomBtn').onclick=createRoom;$('manualJoinBtn').onclick=()=>enterPlayerMode($('manualRoom').value);$('joinBtn').onclick=joinRoom;$('retryRoomBtn').onclick=checkRoom;$('copyLinkBtn').onclick=copyLink;$('refreshQrBtn').onclick=()=>makeQr(true);$('startBtn').onclick=startGame;$('inspectDataBtn').onclick=async()=>{await refreshRoom();inspectRoomData()};$('clearResultsBtn').onclick=confirmClearResults;$('deleteRoomDataBtn').onclick=confirmDeleteRoom;$('hostBackBtn').onclick=leavePrompt;$('playerBackBtn').onclick=leavePrompt;$('gameBackBtn').onclick=leavePrompt;$('balloon').addEventListener('pointerdown',tapBalloon,{passive:false});$('replayBtn').onclick=replay;$('resultBackBtn').onclick=leavePrompt;$('soundBtn').onclick=openSound;$('volumeRange').oninput=e=>setVolume(e.target.value);$('muteBtn').onclick=toggleSound;$('soundDoneBtn').onclick=()=>$('soundModal').classList.remove('show');$('confirmNo').onclick=closeConfirm;$('confirmYes').onclick=()=>{const fn=state.confirmAction;if(fn)fn()};$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('manualRoom').addEventListener('keydown',e=>{if(e.key==='Enter')enterPlayerMode(e.target.value)});window.addEventListener('beforeunload',()=>{stopLive();stopGameLoop()});
 (function init(){
   updateSoundUI();const code=safeCode(new URLSearchParams(location.search).get('room'));if(code){enterPlayerMode(code)}else{show('homeScreen')}
 })();
