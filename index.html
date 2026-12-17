@@ -228,7 +228,7 @@ async function syncPlayer(finished=false){
   if(!state.playerId)return;const data={pressure:Math.round(state.localPressure*10)/10,combo:state.combo,lastTapAt:Date.now()};if(finished)data.finishAt=Date.now();try{await patch('rooms/'+state.roomCode+'/players/'+state.playerId,data);if(finished&&state.room?.mode!=='teams')await tryClaimWin()}catch(e){}
 }
 async function tryClaimWin(){
-  try{const path='rooms/'+state.roomCode;const res=await fetch(dbPath(path),{headers:{'X-Firebase-ETag':'true'}});const room=await res.json(),etag=res.headers.get('ETag');if(!room||room.winner||!['countdown','playing'].includes(room.status))return;room.winner=state.playerId;room.status='ended';room.endedAt=Date.now();await fetch(dbPath(path),{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(room)})}catch(e){}
+  try{const path='rooms/'+state.roomCode;const token=await ensureAuth();const res=await fetch(dbPath(path,token),{headers:{'X-Firebase-ETag':'true'}});const room=await res.json(),etag=res.headers.get('ETag');if(!room||room.winner||!['countdown','playing'].includes(room.status))return;room.winner=state.playerId;room.status='ended';room.endedAt=Date.now();await fetch(dbPath(path,token),{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(room)})}catch(e){}
 }
 async function eliminateSelf(reason){
   if(state.ended)return;state.ended=true;stopGameLoop();toast(reason);beep(90,.35);navigator.vibrate&&navigator.vibrate([100,60,180]);await patch('rooms/'+state.roomCode+'/players/'+state.playerId,{eliminated:true,eliminatedAt:Date.now(),pressure:Math.round(state.localPressure*10)/10});
@@ -255,6 +255,49 @@ function renderResults(){
 }
 async function replay(){
   if(!isHost())return;const reset={};Object.entries(state.room.players||{}).forEach(([id,p])=>reset[id]={...p,pressure:0,combo:0,eliminated:false,finishAt:null,lastTapAt:null});await patch('rooms/'+state.roomCode,{status:'lobby',round:(state.room.round||1)+1,startAt:null,endedAt:null,winner:null,players:reset});refreshRoom();
+}
+// Quản lý dữ liệu phòng. Các nút phải được khai báo trước khi gắn sự kiện.
+function inspectRoomData(){
+  const info=$('storageInfo');
+  if(!isHost()){info.textContent='Chưa có dữ liệu phòng để kiểm tra.';return}
+  const room=state.room||{};
+  const size=new TextEncoder().encode(JSON.stringify(room)).length;
+  const people=Object.keys(room.players||{}).length;
+  info.textContent=`${people} người chơi · khoảng ${(size/1024).toFixed(1)} KB dữ liệu JSON · trạng thái: ${room.status||'chưa rõ'}`;
+}
+function confirmClearResults(){
+  if(!isHost())return toast('Chỉ chủ phòng được xóa kết quả.');
+  if(['countdown','playing'].includes(state.room.status))return toast('Không thể xóa kết quả khi trận đang diễn ra.');
+  ask('Xóa kết quả cũ?', 'Đặt lại điểm số và kết quả của phòng hiện tại; giữ nguyên danh sách người chơi.', async()=>{
+    closeConfirm();
+    if(!isHost())return toast('Không còn quyền quản lý phòng.');
+    try{
+      const players=state.room.players||{};
+      const reset={};
+      for(const [id,p] of Object.entries(players)){
+        reset[id]={...p,pressure:0,combo:0,eliminated:false,finishAt:null,lastTapAt:null,eliminatedAt:null,team:null};
+      }
+      await patch('rooms/'+state.roomCode,{
+        status:'lobby',startAt:null,endedAt:null,winner:null,
+        mode:'solo',teamCount:2,players:reset
+      });
+      await refreshRoom();
+      toast('Đã xóa kết quả cũ, giữ lại người chơi.');
+    }catch(e){toast('Không xóa được kết quả: '+e.message)}
+  });
+}
+function confirmDeleteRoom(){
+  if(!isHost())return toast('Chỉ chủ phòng được xóa phòng.');
+  ask('Xóa toàn bộ phòng?', 'Tất cả dữ liệu và người chơi trong phòng này sẽ bị xóa khỏi Firebase. Không thể hoàn tác.', async()=>{
+    closeConfirm();
+    if(!isHost())return toast('Không còn quyền quản lý phòng.');
+    const code=state.roomCode;
+    try{
+      await del('rooms/'+code);
+      goHome();
+      toast('Đã xóa phòng '+code+'.');
+    }catch(e){toast('Không xóa được phòng: '+e.message)}
+  });
 }
 function ask(title,text,fn){state.confirmAction=fn;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmModal').classList.add('show')}
 function closeConfirm(){$('confirmModal').classList.remove('show');state.confirmAction=null}
