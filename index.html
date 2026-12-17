@@ -12,7 +12,7 @@
 </head>
 <body>
 <main class="app" id="app">
-  <header class="top"><div class="brand"><span class="brand-bubble">🎈</span><span>Bóng Bóng<br>Đại Chiến <small style="display:block;font-size:10px;color:#53e5ff">V27 · Sửa vai trò & ghép đội</small></span></div><button class="icon-btn" id="soundBtn" aria-label="Bật hoặc tắt âm thanh">🔊</button></header>
+  <header class="top"><div class="brand"><span class="brand-bubble">🎈</span><span>Bóng Bóng<br>Đại Chiến <small style="display:block;font-size:10px;color:#53e5ff">V28 · Realtime nhanh & ổn định</small></span></div><button class="icon-btn" id="soundBtn" aria-label="Bật hoặc tắt âm thanh">🔊</button></header>
 
   <section class="screen" id="homeScreen">
     <div class="hero"><div class="tag">⚡ Game chạm siêu tốc</div><h1>BƠM BÓNG<br><span>ĐẠI CHIẾN</span></h1><p>Chủ phòng tạo mã QR. Người chơi quét mã, nhập tên và vào chơi ngay.</p></div>
@@ -26,11 +26,11 @@
 
   <section class="screen" id="hostLobbyScreen">
     <div class="card"><div class="host-only-badge">🎛️ CHỦ PHÒNG · Quản lý trận đấu</div><div class="room-code" id="hostRoomCode">------</div><div class="qr-wrap"><img id="qrImage" alt="Mã QR tham gia phòng"><div class="qr-status" id="qrStatus">Đang tạo mã QR…</div></div><div class="row"><button class="btn cyan" id="copyLinkBtn">🔗 Sao chép link</button><button class="btn ghost" id="refreshQrBtn">↻ Tạo lại QR</button></div></div>
-    <div class="card"><div class="row" style="align-items:center"><div><h2>Người chơi</h2><div class="small"><span id="playerCount">0</span> người đã vào</div></div><button class="icon-btn" id="hostBackBtn" aria-label="Đóng phòng">←</button></div><div class="players" id="hostPlayers"></div><div class="field"><label for="teamMode">Chế độ thi đấu</label><select id="teamMode" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="solo">Cá nhân</option><option value="teams">Ghép đội ngẫu nhiên</option></select></div><div class="field" id="teamCountWrap"><label for="teamCount">Số người mỗi nhóm (ghép ngẫu nhiên)</label><select id="teamCount" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="2">2 người / nhóm</option><option value="3">3 người / nhóm</option><option value="4">4 người / nhóm</option><option value="5">5 người / nhóm</option><option value="6">6 người / nhóm</option></select><div class="small" id="teamPreview" style="margin-top:7px">Chọn “Ghép đội ngẫu nhiên” phía trên để dùng tính năng này.</div><button class="btn cyan" id="prepareTeamsBtn" style="margin-top:10px">🎲 Ghép đội &amp; công bố thành viên</button></div><div id="hostTeamsPanel" class="notice hidden" aria-live="polite"></div><button class="btn pink" id="startBtn" disabled>▶ Bắt đầu trận đấu</button><div class="card" style="margin-top:14px"><h2>🧹 Quản lý dữ liệu Firebase</h2><p>Chỉ chủ phòng: xem dung lượng ước tính và dọn dữ liệu phòng hiện tại.</p><div class="small" id="storageInfo" aria-live="polite">Đang tính...</div><div class="row" style="margin-top:12px"><button class="btn ghost" id="inspectDataBtn">↻ Kiểm tra dữ liệu</button><button class="btn danger" id="clearResultsBtn">Xóa kết quả cũ</button></div><button class="btn danger" id="deleteRoomDataBtn" style="margin-top:10px">🗑 Xóa toàn bộ phòng này</button><div class="small" style="margin-top:9px">Không xóa phòng khác. Xóa phòng sẽ ngắt kết nối người chơi. Không thể hoàn tác.</div></div></div>
+    <div class="card"><div class="row" style="align-items:center"><div><h2>Người chơi</h2><div class="small"><span id="playerCount">0</span> người đã vào</div></div><button class="icon-btn" id="hostBackBtn" aria-label="Đóng phòng">←</button></div><div class="small" id="hostLobbyNet" aria-live="polite">📡 Đang kết nối dữ liệu…</div><div class="players" id="hostPlayers"></div><div class="field"><label for="teamMode">Chế độ thi đấu</label><select id="teamMode" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="solo">Cá nhân</option><option value="teams">Ghép đội ngẫu nhiên</option></select></div><div class="field" id="teamCountWrap"><label for="teamCount">Số người mỗi nhóm (ghép ngẫu nhiên)</label><select id="teamCount" style="width:100%;height:52px;border-radius:14px;background:#24164d;color:white;border:1px solid #ffffff55;padding:0 12px;font-weight:800"><option value="2">2 người / nhóm</option><option value="3">3 người / nhóm</option><option value="4">4 người / nhóm</option><option value="5">5 người / nhóm</option><option value="6">6 người / nhóm</option></select><div class="small" id="teamPreview" style="margin-top:7px">Chọn “Ghép đội ngẫu nhiên” phía trên để dùng tính năng này.</div><button class="btn cyan" id="prepareTeamsBtn" style="margin-top:10px">🎲 Ghép đội &amp; công bố thành viên</button></div><div id="hostTeamsPanel" class="notice hidden" aria-live="polite"></div><button class="btn pink" id="startBtn" disabled>▶ Bắt đầu trận đấu</button><div class="card" style="margin-top:14px"><h2>🧹 Quản lý dữ liệu Firebase</h2><p>Chỉ chủ phòng: xem dung lượng ước tính và dọn dữ liệu phòng hiện tại.</p><div class="small" id="storageInfo" aria-live="polite">Đang tính...</div><div class="row" style="margin-top:12px"><button class="btn ghost" id="inspectDataBtn">↻ Kiểm tra dữ liệu</button><button class="btn danger" id="clearResultsBtn">Xóa kết quả cũ</button></div><button class="btn danger" id="deleteRoomDataBtn" style="margin-top:10px">🗑 Xóa toàn bộ phòng này</button><div class="small" style="margin-top:9px">Không xóa phòng khác. Xóa phòng sẽ ngắt kết nối người chơi. Không thể hoàn tác.</div></div></div>
   </section>
 
   <section class="screen" id="playerLobbyScreen">
-    <div class="card waiting"><div class="tag">Phòng <b id="playerRoomCode"></b></div><h2 style="margin-top:18px">Đã vào phòng!</h2><p>Chờ chủ phòng bắt đầu trận đấu.</p><div class="dots"><i></i><i></i><i></i></div><div class="notice">Tên của bạn: <b id="joinedName"></b></div><div class="notice hidden" id="lobbyTeamInfo"></div><div class="small" id="lobbySyncInfo" aria-live="polite">Đã ghi danh lên Firebase. Chờ chủ phòng…</div><button class="btn ghost" id="playerBackBtn">← Rời phòng</button></div>
+    <div class="card waiting"><div class="tag">Phòng <b id="playerRoomCode"></b></div><h2 style="margin-top:18px">Đã vào phòng!</h2><p>Chờ chủ phòng bắt đầu trận đấu.</p><div class="dots"><i></i><i></i><i></i></div><div class="notice">Tên của bạn: <b id="joinedName"></b></div><div class="notice hidden" id="lobbyTeamInfo"></div><div class="small" id="lobbySyncInfo" aria-live="polite">Đã ghi danh lên Firebase. Chờ chủ phòng…</div><div class="small" id="playerNetInfo" aria-live="polite">📡 Đang kết nối đồng bộ…</div><button class="btn ghost" id="playerBackBtn">← Rời phòng</button></div>
   </section>
 
   <section class="screen" id="gameScreen">
@@ -52,7 +52,7 @@ const API_KEY='AIzaSyCJp3ShckWLhryZJPM29WtgDNHxxud8v4o';
 let firebaseSession=null,authPromise=null;
 const $=id=>document.getElementById(id);
 const savedVolume=Math.max(0,Math.min(1,Number(localStorage.getItem('bbb-volume')??.7)));
-const state={role:null,roomCode:'',playerId:'',hostToken:'',room:null,screen:'',poll:null,stream:null,playerStream:null,loadedStartRound:null,loadingStartRound:null,subGeneration:0,streamReady:false,gameLoop:null,syncTimer:null,lastSyncAt:0,syncBusy:false,pendingSync:null,localPressure:0,lastTap:0,combo:0,ended:false,finishSyncDone:false,netLatency:null,netError:'',lastActivityRender:0,finalizing:false,startTransitionBusy:false,resultFetchRound:null,sound:localStorage.getItem('bbb-sound')!=='off',volume:Number.isFinite(savedVolume)?savedVolume:.7,confirmAction:null,qrFor:''};
+const state={role:null,roomCode:'',playerId:'',hostToken:'',room:null,screen:'',poll:null,stream:null,playerStream:null,loadedStartRound:null,loadingStartRound:null,subGeneration:0,streamReady:false,gameLoop:null,syncTimer:null,lastSyncAt:0,syncBusy:false,pendingSync:null,localPressure:0,lastTap:0,combo:0,ended:false,finishSyncDone:false,netLatency:null,netError:'',lastActivityRender:0,finalizing:false,startTransitionBusy:false,resultFetchRound:null,liveVersion:0,lastEventAt:0,lastEventType:'',lastEventSize:0,streamOpenAt:0,streamErrorAt:0,refreshBusy:false,refreshFailed:0,refreshLatency:null,lastRefreshAt:0,lobbyRenderedCount:-1,playerUiSig:'',hostRows:new Map(),activityRows:new Map(),sound:localStorage.getItem('bbb-sound')!=='off',volume:Number.isFinite(savedVolume)?savedVolume:.7,confirmAction:null,qrFor:''};
 const screens=['homeScreen','joinScreen','hostLobbyScreen','playerLobbyScreen','gameScreen','resultScreen'];
 function show(id){screens.forEach(x=>$(x).classList.toggle('active',x===id));state.screen=id;window.scrollTo(0,0)}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el.t);el.t=setTimeout(()=>el.classList.remove('show'),2600)}
@@ -82,8 +82,9 @@ async function ensureAuth(){
   })();try{return await authPromise}finally{authPromise=null}
 }
 async function request(path,opt={}){
-  const token=await ensureAuth();const c=new AbortController();const timer=setTimeout(()=>c.abort(),12000);
-  try{const res=await fetch(dbPath(path,token),{...opt,signal:c.signal,headers:{'Content-Type':'application/json',...(opt.headers||{})}});
+  const token=await ensureAuth();const c=new AbortController();
+  const timer=setTimeout(()=>c.abort(),(opt.method&&opt.method!=='GET')?9000:5000);
+  try{const res=await fetch(dbPath(path,token),{...opt,signal:c.signal,cache:'no-store',headers:{'Content-Type':'application/json',...(opt.headers||{})}});
     if(!res.ok){const text=await res.text().catch(()=> '');throw new Error('Firebase '+res.status+': '+text.slice(0,180))}return await res.json()
   }finally{clearTimeout(timer)}
 }
@@ -187,7 +188,7 @@ function liveEvent(kind,raw,scope){
   if(!e||typeof e.path!=='string')return;
   if(scope==='host'){state.liveVersion=(state.liveVersion||0)+1;state.room=applyAtPath(state.room,kind,e)}
   else if(scope==='control'){
-    const current=Object.fromEntries(Object.entries(state.room||{}).filter(([k])=>k!=='players'));
+    state.liveVersion=(state.liveVersion||0)+1;const current=Object.fromEntries(Object.entries(state.room||{}).filter(([k])=>k!=='players'));
     const changed=applyAtPath(current,kind,e);
     if(changed===null)return;
     roomStateApply(changed);
@@ -197,26 +198,33 @@ function liveEvent(kind,raw,scope){
     if(!state.room.players)state.room.players={};
     state.room.players[id]=applyAtPath(state.room.players[id],kind,e);
   }
-  state.streamReady=true;scheduleRoute();
+  state.streamReady=true;state.lastEventAt=performance.now();state.lastEventSize=raw.length;state.lastEventType=scope;state.netError='';scheduleRoute();
 }
 function scheduleRoute(){if(state.syncTimer)return;state.syncTimer=setTimeout(()=>{state.syncTimer=null;routeRoom()},scopeDelay())}
-function scopeDelay(){return state.role==='host'?(state.room?.status==='lobby'?65:300):55}
+function scopeDelay(){return state.role==='host'?(state.room?.status==='lobby'?12:100):12}
 function watch(path,token,scope,generation){
   const stream=new EventSource(dbPath(path,token));
   const handler=kind=>e=>{if(generation!==state.subGeneration)return;liveEvent(kind,e.data,scope)};
   stream.addEventListener('put',handler('put'));stream.addEventListener('patch',handler('patch'));
-  stream.onopen=()=>{if(generation===state.subGeneration){state.streamReady=true;state.netError=''}};
-  stream.onerror=()=>{if(generation===state.subGeneration){state.streamReady=false;state.netError='Đang kết nối lại…'}};
+  stream.onopen=()=>{if(generation===state.subGeneration){state.streamReady=true;state.streamOpenAt=performance.now();state.netError=''}};
+  stream.onerror=()=>{if(generation===state.subGeneration){state.streamReady=false;state.streamErrorAt=performance.now();state.netError='Mất realtime, đang dùng đồng bộ dự phòng';void refreshRoom()}};
   return stream;
 }
+// SSE is the primary path. Short adaptive reconciliation is the safety net if SSE is blocked.
 function subscribe(){
   stopLive();const generation=state.subGeneration,code=state.roomCode,id=state.playerId,role=state.role;
-  refreshRoom();state.poll=setInterval(refreshRoom,15000);
+  state.lastEventAt=0;state.liveVersion=0;state.refreshFailed=0;
+  void refreshRoom();
+  state.poll=setInterval(()=>{
+    if(generation!==state.subGeneration)return;
+    const now=performance.now(),closed=!state.streamReady||!state.stream;
+    const interval=closed?(role==='host'?900:1200):(role==='host'?(state.room?.status==='lobby'?1200:2600):1800);
+    if(!state.lastRefreshAt||now-state.lastRefreshAt>=interval)void refreshRoom();
+  },450);
   ensureAuth().then(token=>{
     if(generation!==state.subGeneration||code!==state.roomCode)return;
-    if(role==='host')state.stream=watch('rooms/'+code,token,'host',generation);
-    else if(id)state.stream=watch('rooms/'+code+'/roomState',token,'control',generation);
-  }).catch(e=>{state.netError=e.message;toast(e.message)});
+    state.stream=watch('rooms/'+code+(role==='host'?'':'/roomState'),token,role==='host'?'host':'control',generation);
+  }).catch(e=>{state.netError=e.message;state.streamReady=false;toast(e.message)});
 }
 function stopLive(){
   state.subGeneration++;clearInterval(state.poll);state.poll=null;
@@ -224,33 +232,57 @@ function stopLive(){
   if(state.stream){state.stream.close();state.stream=null}
   if(state.playerStream){state.playerStream.close();state.playerStream=null}
   state.loadedStartRound=null;state.loadingStartRound=null;state.streamReady=false;
+  state.lastRefreshAt=0;state.refreshBusy=false;state.lobbyRenderedCount=-1;
+  state.hostRows=new Map();state.activityRows=new Map();state.playerUiSig='';
 }
 async function refreshRoom(){
-  const code=state.roomCode,role=state.role,id=state.playerId,generation=state.subGeneration,version=state.liveVersion||0;
-  if(!code)return;
+  const code=state.roomCode,role=state.role,id=state.playerId,
+    generation=state.subGeneration,version=state.liveVersion;
+  if(!code||state.refreshBusy)return;
+  state.refreshBusy=true;state.lastRefreshAt=performance.now();const started=performance.now();
   try{
-    let room;
     if(role==='player'&&id){
       const control=await get('rooms/'+code+'/roomState');
-      if(!control){state.netError='Phòng đã đóng hoặc không còn quyền truy cập';stopLive();toast('Phòng đã đóng hoặc không còn truy cập được');show('joinScreen');$('retryRoomBtn').classList.remove('hidden');return}
       if(generation!==state.subGeneration)return;
-      roomStateApply(control);
-      if(control.status==='ended'&&state.resultFetchRound!==control.round){
-        if(state.resultFullInProgress)return;
-        state.resultFullInProgress=true;
-        let full;
-        try{full=await get('rooms/'+code)}finally{state.resultFullInProgress=false}
+      if(!control){
+        state.netError='Phòng đã đóng hoặc không còn quyền truy cập';stopLive();
+        toast('Phòng đã đóng hoặc không còn truy cập được');show('joinScreen');$('retryRoomBtn').classList.remove('hidden');return;
+      }
+      // Never let a slow GET overwrite a newer SSE control event.
+      if(version===state.liveVersion)roomStateApply(control);
+      state.refreshLatency=Math.round(performance.now()-started);state.refreshFailed=0;
+      if(state.room?.status==='ended'&&state.resultFetchRound!==state.room.round){
+        const full=await get('rooms/'+code);
         if(generation!==state.subGeneration)return;
-        if(full){state.room=full;state.resultFetchRound=control.round}
+        if(full){state.room=full;state.resultFetchRound=full.round}
       }
       routeRoom();return;
     }
-    room=await get('rooms/'+code);
+    const room=await get('rooms/'+code);
     if(generation!==state.subGeneration)return;
-    if(!room){stopLive();if(role==='player'){toast('Chủ phòng đã đóng phòng');show('joinScreen');$('retryRoomBtn').classList.remove('hidden')}else goHome();return}
-    if(role==='host'&&(state.liveVersion||0)!==version)return;
-    state.room=room;routeRoom();
-  }catch(e){state.netError=e.message}
+    if(!room){stopLive();if(role==='player'){toast('Chủ phòng đã đóng phòng');show('joinScreen')}else goHome();return}
+    if(version!==state.liveVersion)return;
+    state.room=room;state.refreshLatency=Math.round(performance.now()-started);state.refreshFailed=0;
+    routeRoom();
+  }catch(e){state.refreshFailed++;state.netError='Tải dữ liệu thất bại: '+e.message}
+  finally{if(generation===state.subGeneration)state.refreshBusy=false}
+}
+function networkLabel(){
+  const live=state.streamReady&&!!state.stream;
+  const last=state.lastEventAt?Math.round((performance.now()-state.lastEventAt)/1000):null;
+  const latency=state.refreshLatency!==null?` · GET ${state.refreshLatency} ms`:'';
+  return live?`🟢 Realtime đã kết nối${last!==null?` · sự kiện cuối ${last}s`:''}${latency}`
+    :`🟠 Đồng bộ dự phòng${state.netError?' · '+state.netError:''}${latency}`;
+}
+function updateNetworkUI(){
+  if(state.role==='host'){
+    const txt=networkLabel();if($('hostLobbyNet').textContent!==txt)$('hostLobbyNet').textContent=txt;
+    if($('activityNetwork').textContent!==txt)$('activityNetwork').textContent=txt;
+  }else if(state.role==='player'){
+    const txt=networkLabel();if($('playerNetInfo').textContent!==txt)$('playerNetInfo').textContent=txt;
+    const label=state.netError?'⚠️ '+state.netError:(state.netLatency!==null?`📡 Gửi điểm: ${state.netLatency} ms · `:'')+txt;
+    if($('connectionNotice').textContent!==label)$('connectionNotice').textContent=label;
+  }
 }
 function routeRoom(){
   const r=state.room;if(!r)return;
@@ -296,7 +328,7 @@ function renderPlayerLobby(){
   const el=$('lobbyTeamInfo');
   el.classList.toggle('hidden',!team);
   if(team)el.textContent=`🎲 Đã ghép Đội ${team} · ${r.teamSize} người/nhóm · Thành viên: ${teamRosterText(r,team)}`;
-  $('lobbySyncInfo').textContent=r.status==='lobby'?'✅ Đã vào phòng. Chờ chủ phòng bắt đầu.':'Đang đồng bộ trạng thái…';
+  $('lobbySyncInfo').textContent=r.status==='lobby'?'✅ Đã vào phòng. Chờ chủ phòng bắt đầu.':'Đang đồng bộ trạng thái…';updateNetworkUI();
 }
 function rosterFromTeams(players,assignments){
   const roster={};
@@ -320,9 +352,22 @@ function renderTeams(host=false){
   }
 }
 function renderHostLobby(){
-  const r=state.room||{};$('hostRoomCode').textContent=state.roomCode;const arr=Object.entries(r.players||{}).sort((a,b)=>(a[1].joinedAt||0)-(b[1].joinedAt||0));$('playerCount').textContent=arr.length;$('hostPlayers').replaceChildren();
-  if(!arr.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có người chơi. Hãy quét mã QR.';$('hostPlayers').append(e)}
-  arr.forEach(([id,p],i)=>{const el=document.createElement('div');el.className='player';const av=document.createElement('div');av.className='avatar';av.textContent=i+1;const nm=document.createElement('div');nm.className='player-name';nm.textContent=p.name||'Người chơi';const st=document.createElement('div');st.className='player-state';st.textContent='Sẵn sàng';el.append(av,nm,st);$('hostPlayers').append(el)});$('startBtn').disabled=!arr.length;updateTeamPreview(arr.length);renderTeams(true);inspectRoomData();
+  const r=state.room||{},arr=Object.entries(r.players||{}).sort((a,b)=>(a[1].joinedAt||0)-(b[1].joinedAt||0));
+  $('hostRoomCode').textContent=state.roomCode;$('playerCount').textContent=arr.length;
+  const box=$('hostPlayers');let changed=state.lobbyRenderedCount!==arr.length;
+  if(!changed){for(const [id,p] of arr){const row=state.hostRows.get(id);if(!row||row.name!==p.name){changed=true;break}}}
+  if(changed){
+    box.replaceChildren();state.hostRows=new Map();
+    if(!arr.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có người chơi. Hãy quét mã QR.';box.append(e)}
+    arr.forEach(([id,p],i)=>{const el=document.createElement('div');el.className='player';
+      const av=document.createElement('div');av.className='avatar';av.textContent=i+1;
+      const nm=document.createElement('div');nm.className='player-name';nm.textContent=p.name||'Người chơi';
+      const st=document.createElement('div');st.className='player-state';st.textContent='Sẵn sàng';
+      el.append(av,nm,st);box.append(el);state.hostRows.set(id,{el,name:p.name})});
+    state.lobbyRenderedCount=arr.length;updateTeamPreview(arr.length);renderTeams(true);inspectRoomData();
+  }
+  $('startBtn').disabled=!arr.length;
+  updateNetworkUI();
 }
 function makeQr(force=false){
   if(state.role!=='host'||state.screen!=='hostLobbyScreen')return;const url=roomUrl(state.roomCode);const img=$('qrImage');const status=$('qrStatus');if(!force&&state.qrFor===url&&img.complete&&img.naturalWidth)return;state.qrFor=url;status.classList.remove('hidden');img.style.display='none';status.textContent='Đang tạo mã QR…';
@@ -367,7 +412,7 @@ async function prepareTeams(){
     await updateControls(changes);
     Object.assign(state.room,fields);
     for(const [id,team] of Object.entries(assignments))if(state.room.players?.[id])state.room.players[id].team=team;
-    renderHostLobby();toast('Đã ghép và công bố '+fields.teamCount+' đội.');
+    renderHostLobby();renderTeams(true);toast('Đã ghép và công bố '+fields.teamCount+' đội.');
   }catch(e){toast('Ghép đội thất bại: '+e.message)}
   finally{$('prepareTeamsBtn').disabled=false}
 }
@@ -408,31 +453,37 @@ function updatePlayerTeamLabel(){
   $('myTeamLabel').classList.toggle('hidden',r.mode!=='teams'||!team);
   $('myTeamLabel').textContent=team?`🎲 Đội ${team} · Bạn cùng đội: ${teamRosterText(r,team)}`:'';
 }
-function startGameLoop(){stopGameLoop();state.gameLoop=setInterval(gameTick,60);gameTick()}
+function startGameLoop(){stopGameLoop();state.gameLoop=setInterval(gameTick,100);gameTick()}
 function stopGameLoop(){clearInterval(state.gameLoop);state.gameLoop=null;$('arena').classList.remove('danger-flash')}
 function gameTick(){
   const r=state.room;if(!r||!r.startAt)return;const now=Date.now(),before=r.startAt-now;if(before>0){$('countdown').classList.add('show');$('countdown').textContent=Math.max(1,Math.ceil(before/1000));$('timeLabel').textContent=r.duration||45;return}$('countdown').classList.remove('show');
   const left=Math.max(0,Math.ceil((r.startAt+(r.duration||45)*1000-now)/1000));$('timeLabel').textContent=left;
   if(state.role==='player'&&state.lastTap&&!state.ended){const gap=now-state.lastTap;$('arena').classList.toggle('danger-flash',gap>1100);if(gap>1900)eliminateSelf('Bạn dừng bơm quá lâu!')}
-  if(state.role==='host'){hostFinalizeIfNeeded();renderHostActivity()}else if(state.role==='player'){$('connectionNotice').textContent=state.netError?'⚠️ Đồng bộ: '+state.netError:(state.netLatency===null?'Đang chờ lượt đồng bộ…':'📶 Phản hồi gửi điểm: '+state.netLatency+' ms')}
+  if(state.role==='host'){hostFinalizeIfNeeded();renderHostActivity()}else if(state.role==='player')updateNetworkUI()
 }
 function renderHostActivity(){
-  if(state.role!=='host'||state.screen!=='gameScreen'||Date.now()-state.lastActivityRender<900)return;
+  if(state.role!=='host'||state.screen!=='gameScreen'||Date.now()-state.lastActivityRender<250)return;
   state.lastActivityRender=Date.now();
   const entries=Object.entries(state.room?.players||{}),now=Date.now();
   const active=entries.filter(([,p])=>!p.eliminated&&!p.finishAt&&p.lastTapAt&&now-p.lastTapAt<4000).length;
   const finished=entries.filter(([,p])=>p.finishAt).length;
   $('activityHeadline').textContent=`👥 ${entries.length} người · ${active} đang chạm · ${finished} hoàn tất`;
-  $('activityNetwork').textContent=state.streamReady?'● Đang nhận dữ liệu trực tiếp':'◌ '+(state.netError||'Đang kết nối…');
-  const list=$('activityPlayers');list.replaceChildren();
-  entries.sort((a,b)=>(Number(b[1].pressure)||0)-(Number(a[1].pressure)||0));
-  for(const [id,p] of entries){
-    const row=document.createElement('div');row.className='player';
-    const name=document.createElement('div');name.className='player-name';name.textContent=(p.name||'Người chơi')+(p.team?' · Đội '+p.team:'');
-    const status=document.createElement('div');status.className='player-state';
-    status.textContent=p.finishAt?'✅ Hoàn tất':p.eliminated?'⛔ Bị loại':p.lastTapAt?(now-p.lastTapAt<4000?'🟢 Đang chạm':'⚪ Tạm ngừng'):'⏳ Chưa chạm';
-    const score=document.createElement('b');score.textContent=Math.round(Number(p.pressure)||0)+'%';
-    row.append(name,status,score);list.append(row);
+  updateNetworkUI();
+  const list=$('activityPlayers');
+  if(state.activityRows.size!==entries.length||entries.some(([id])=>!state.activityRows.has(id))){list.replaceChildren();state.activityRows=new Map();
+    for(const [id,p] of entries){const row=document.createElement('div');row.className='player';
+      const name=document.createElement('div');name.className='player-name';
+      const status=document.createElement('div');status.className='player-state';
+      const score=document.createElement('b');row.append(name,status,score);list.append(row);
+      state.activityRows.set(id,{row,name,status,score})}
+  }
+  for(const [id,p] of entries){const ui=state.activityRows.get(id);if(!ui)continue;
+    const n=(p.name||'Người chơi')+(p.team?' · Đội '+p.team:'');
+    const status=p.finishAt?'✅ Xong':p.eliminated?'⛔ Bị loại':p.lastTapAt?(now-p.lastTapAt<4000?'🟢 Đang chạm':'⚪ Tạm ngừng'):'⏳ Chưa chạm';
+    const score=Math.round(Number(p.pressure)||0)+'%';
+    if(ui.name.textContent!==n)ui.name.textContent=n;
+    if(ui.status.textContent!==status)ui.status.textContent=status;
+    if(ui.score.textContent!==score)ui.score.textContent=score;
   }
 }
 function updateGameFromRoom(){
@@ -442,8 +493,9 @@ function updateGameFromRoom(){
 function tapBalloon(ev){
   if(ev){ev.preventDefault()}const r=state.room;if(state.role!=='player'||!r||Date.now()<r.startAt||!['countdown','playing'].includes(r.status)||state.ended)return;
   const now=Date.now(),gap=state.lastTap?now-state.lastTap:999;state.combo=gap<260?Math.min(20,state.combo+1):1;state.lastTap=now;const gain=Math.min(4.2,1.5+state.combo*.17);state.localPressure=Math.min(100,state.localPressure+gain);renderPressure();pulse();beep(250+state.combo*14,.025);navigator.vibrate&&navigator.vibrate(12);
-  if(now-state.lastSyncAt>=1500){state.lastSyncAt=now;syncPlayer()}
-  else{clearTimeout(state.tapSync);state.tapSync=setTimeout(()=>{state.lastSyncAt=Date.now();syncPlayer()},Math.max(0,1550-(now-state.lastSyncAt)))}
+  const interval=Math.max(650,Math.min(1300,(state.netLatency||0)>1000?1100:700));
+  if(now-state.lastSyncAt>=interval){state.lastSyncAt=now;syncPlayer()}
+  else{clearTimeout(state.tapSync);state.tapSync=setTimeout(()=>{state.lastSyncAt=Date.now();syncPlayer()},Math.max(0,interval-(now-state.lastSyncAt)))}
   if(state.localPressure>=100){state.ended=true;clearTimeout(state.tapSync);syncPlayer(true)}
 }
 function renderPressure(){const v=Math.max(0,Math.min(100,state.localPressure));$('pressureBar').style.width=v+'%';$('balloon').style.setProperty('--scale',(0.72+v*.008).toFixed(3));$('comboLabel').textContent='COMBO ×'+state.combo;$('comboLabel').classList.toggle('show',state.combo>=2)}
